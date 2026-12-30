@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Convoy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Drive together: see every car on one map, talk by walkie-talkie, and agree stops in one tap.">
+<meta name="theme-color" content="#0a4fa3">
+<meta property="og:title" content="Join the convoy">
+<meta property="og:description" content="See every car on one map, talk by walkie-talkie, and agree stops in one tap. No login.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="home">
+  <div class="sign" aria-hidden="true"><svg viewBox="0 0 360 150"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M180 150V20" stroke-width="16"/><path d="M60 150c0-52 120-34 120-84" stroke-width="10"/><path d="M300 150c0-52-120-34-120-84" stroke-width="10"/></g><path d="M180 2l22 30h-44z" fill="#fff"/><g stroke="#0a4fa3" stroke-width="4"><circle cx="66" cy="126" r="13" fill="#ffc72c"/><circle cx="180" cy="104" r="13" fill="#ff7a59"/><circle cx="294" cy="126" r="13" fill="#5fd0a5"/></g></svg></div>
+  <form id="form" autocomplete="off">
+    <h1 id="title">Drive together</h1>
+    <p id="lead">Every car on one map, a walkie-talkie, and stops you agree on in one tap. No login.</p>
+    <label for="name">Your name or car</label>
+    <input id="name" maxlength="20" required placeholder="Asha, blue Creta">
+    <div id="destbox">
+      <label for="q">Where are you all going?</label>
+      <div class="row"><input id="q" type="text" enterkeyhint="search" placeholder="Place, address or Google Maps link"><button type="button" id="find" class="second">Search</button></div>
+      <div id="results" aria-live="polite"></div>
+    </div>
+    <label class="switch"><input type="checkbox" id="share0" checked><i></i><span><b>Let the other cars see me</b><small>You can turn this off at any time while driving.</small></span></label>
+    <label class="switch" id="simrow" hidden><input type="checkbox" id="sim"><i></i><span><b>Simulate driving</b><small>For trying the app at a desk. Your car moves by itself.</small></span></label>
+    <button id="go" class="main">Start the convoy</button>
+    <p id="err" role="alert"></p>
+    <button type="button" id="trysim" class="link">Trying it out at a desk?</button>
+  </form>
+</main>
+
+<main id="drive" hidden>
+  <section id="mapwrap">
+    <div id="map"></div>
+    <div id="top">
+      <div id="nav"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V10M10 23L24 8l14 15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="navdist"></b><span id="navtext">Finding your location</span></div></div>
+      <div id="offline" hidden>Connection lost. Reconnecting</div>
+      <div id="alerts" aria-live="assertive"></div>
+    </div>
+    <div id="tools">
+      <button id="follow" hidden>Re-centre</button>
+      <button id="all">All cars</button>
+      <button id="voice" aria-pressed="true">Voice on</button>
+    </div>
+    <div id="toast" role="status"></div>
+    <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </section>
+  <section id="panel">
+    <div id="trip"><div><b id="eta">–</b><span id="etasub"></span></div><button id="invite">Invite</button><button id="more" aria-expanded="false">More</button></div>
+    <div id="menu" hidden>
+      <a id="gmaps" target="_blank" rel="noopener">Open in Google Maps</a>
+      <button id="chdest">Change destination</button>
+      <button id="leave">Leave convoy</button>
+      <p>Opening Google Maps puts Convoy in the background. Most phones then pause your shared location and the walkie-talkie until you come back.</p>
+    </div>
+    <div id="cars"></div>
+    <div id="stops"><button data-kind="food"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7h-3V7c0-2 1-4 3-4z"/></svg>Food</button><button data-kind="fuel"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M7 8h4M14 12h2a2 2 0 012 2v3a1.500 1.500 0 003 0V9l-3-3"/></svg>Fuel</button><button data-kind="wc"><svg viewBox="0 0 24 24"><circle cx="7" cy="4.500" r="1.500"/><circle cx="17" cy="4.500" r="1.500"/><path d="M12 3v18M5 9h4v6H5zM6 15v6M8 15v6M17 9l-3 7h6zM16 16v5M18 16v5"/></svg>Washroom</button><button id="share" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-12a7 7 0 00-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg><span>Visible</span></button></div>
+    <div id="big"><button id="talk"><b>Talk</b><span>Tap to speak to every car</span></button><button id="sos"><b>SOS</b><span>Alert all cars</span></button></div>
+  </section>
+</main>
+<dialog id="dlg"><form method="dialog" id="dform"><h2>Change destination</h2><p>This changes it for every car.</p><div class="row"><input id="q2" type="text" enterkeyhint="search" aria-label="New destination" placeholder="Place, address or Google Maps link"><button type="button" id="find2" class="second">Search</button></div><div id="results2" aria-live="polite"></div><button value="cancel" class="link">Cancel</button></form></dialog>
+<script src="/map.js"></script><script src="/geo.js"></script><script src="/radio.js"></script><script src="/app.js"></script>
+</body>
+</html>
